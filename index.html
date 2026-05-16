@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solaris OS • Максимальное Ускорение v18.0</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: radial-gradient(circle at center, #050814 0%, #010103 100%); color: #fff; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 30px; position: relative; }
+        body::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px), radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px); background-size: 550px 550px, 350px 350px; background-position: 0 0, 40px 60px; z-index: 0; opacity: 0.4; animation: twinkle 5s linear infinite; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.5; } }
+
+        .viewport-wrapper { position: absolute; top: 50%; left: 50%; width: 950px; height: 950px; transform: translate(-50%, -50%); z-index: 1; pointer-events: none; }
+        .space-container { position: relative; width: 100%; height: 100%; pointer-events: none; }
+        .sun { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 55px; height: 55px; background: radial-gradient(circle, #fffdf0 0%, #ffbb00 50%, #ff4500 100%); border-radius: 50%; box-shadow: 0 0 35px #ff6a00, 0 0 70px rgba(255,106,0,0.4); z-index: 100; cursor: pointer; pointer-events: auto; }
+        
+        .orbit-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 475px 475px; will-change: transform; pointer-events: none; }
+        .orbit-line { position: absolute; top: 50%; left: 50%; border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 50%; transform: translate(-50%, -50%); }
+
+        .planet { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer; z-index: 10; transition: transform 0.2s; pointer-events: auto; transform-style: preserve-3d; }
+        .planet:hover { transform: translate(-50%, -50%) scale(1.4); }
+
+        /* Физические параметры планет */
+        .p-mercury { width: 11px; height: 11px; margin-top: -55px; background: radial-gradient(circle at 35% 35%, #e0e0e0 0%, #888888 60%, #1a1a1a 100%); }
+        .p-venus { width: 14px; height: 14px; margin-top: -85px; background: radial-gradient(circle at 35% 35%, #fff0ca 0%, #d49a55 50%, #4a2d00 100%); }
+        .p-earth { width: 17px; height: 17px; margin-top: -125px; background: radial-gradient(circle at 35% 35%, #a3d2ff 0%, #3a7bd5 40%, #16222f 100%); box-shadow: 0 0 10px rgba(75,144,226,0.4); }
+        .p-mars { width: 13px; height: 13px; margin-top: -165px; background: radial-gradient(circle at 35% 35%, #ff9494 0%, #c93b3b 60%, #3d0505 100%); }
+        .p-jupiter { width: 26px; height: 26px; margin-top: -225px; background: linear-gradient(135deg, #f5d6b3 0%, #b57a42 40%, #5c3511 80%, #1a0d02 100%); }
+        .p-saturn { width: 22px; height: 22px; margin-top: -295px; background: radial-gradient(circle at 35% 35%, #ffe699 0%, #b89332 60%, #3b2e04 100%); }
+        .p-saturn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 42px; height: 10px; border: 2px solid rgba(240, 216, 151, 0.4); border-radius: 50%; transform: translate(-50%, -50%) rotate(-13deg); box-shadow: inset 0 0 4px rgba(0,0,0,0.5); }
+        .p-uranus { width: 18px; height: 18px; margin-top: -360px; background: radial-gradient(circle at 35% 35%, #d1f7ff 0%, #4da6ff 60%, #003366 100%); }
+        .p-neptune { width: 18px; height: 18px; margin-top: -420px; background: radial-gradient(circle at 35% 35%, #63a4ff 0%, #1952a5 60%, #001f4d 100%); }
+        .p-pluto { width: 9px; height: 9px; margin-top: -465px; background: radial-gradient(circle at 35% 35%, #f2dfce 0%, #9c8470 60%, #241910 100%); }
+
+        /* СПУТНИКИ */
+        .moon-orbit { position: absolute; top: 50%; left: 50%; border-radius: 50%; border: 1px solid rgba(255,255,255,0.02); transform: translate(-50%, -50%); pointer-events: none; }
+        .satellite { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; background: #ccc; box-shadow: inset -1px -1px 2px #000; }
+        .p-earth .moon-orbit { width: 32px; height: 32px; animation: sat-spin 3s linear infinite; }
+        .p-earth .satellite { width: 3.5px; height: 3.5px; background: #eaeaea; }
+        .p-mars .mo-1 { width: 24px; height: 24px; animation: sat-spin 2s linear infinite; }
+        .p-mars .mo-2 { width: 32px; height: 32px; animation: sat-spin 4s linear infinite; }
+        .p-mars .satellite { width: 2px; height: 2px; background: #b5afaf; }
+        .p-jupiter .mo-1 { width: 40px; height: 40px; animation: sat-spin 2.5s linear infinite; }
+        .p-jupiter .mo-2 { width: 48px; height: 48px; animation: sat-spin 4.5s linear infinite; }
+        .p-jupiter .satellite { width: 3px; height: 3px; background: #efeedb; }
+        .p-saturn .mo-1 { width: 44px; height: 44px; animation: sat-spin 5s linear infinite; }
+        .p-saturn .satellite { width: 4px; height: 4px; background: #e5cc87; }
+
+        @keyframes sat-spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        /* ИНТЕРФЕЙС И НЕОНОВЫЙ ПОЛЗУНОК */
+        header, main, footer { position: relative; z-index: 200; width: 100%; max-width: 1200px; pointer-events: none; }
+        header *, main *, footer * { pointer-events: auto; }
+        header { display: flex; justify-content: space-between; align-items: center; }
+        .quantum-clock { display: flex; flex-direction: column; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+        .clock-val { font-size: 16px; font-weight: 300; color: #00ffcc; text-shadow: 0 0 5px rgba(0,255,204,0.3); margin-top: 2px; }
+        
+        .timeline-box { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.02); padding: 8px 20px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
+        .nav-btn { background: none; border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; padding: 8px 12px; transition: all 0.3s; border-radius: 2px; margin-right: 15px; }
+        .nav-btn:hover, .nav-btn.active { color: #fff; background: rgba(255,255,255,0.07); }
+        .nav-btn.active { border-color: #00ffcc; text-shadow: 0 0 5px #00ffcc; }
+
+        /* Кастомизация ползунка */
+        .time-slider-wrapper { display: flex; align-items: center; gap: 12px; font-size: 10px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+        .time-range { -webkit-appearance: none; width: 200px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; outline: none; cursor: pointer; transition: all 0.3s; }
+        .time-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #00ffcc; box-shadow: 0 0 8px #00ffcc; transition: transform 0.1s; }
+        .time-range::-webkit-slider-thumb:hover { transform: scale(1.3); }
+
+        main { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; margin-bottom: 20px; }
+        .hero { text-align: left; max-width: 350px; }
+        h1 { font-size: 38px; font-weight: 200; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+        p { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.6; margin-bottom: 15px; }
+        .info-panel { background: rgba(4, 6, 15, 0.92); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.08); padding: 25px; width: 360px; min-height: 170px; opacity: 0; transform: translateY(15px); transition: opacity 0.4s ease, transform 0.4s ease; }
+        .info-panel.visible { opacity: 1; transform: translateY(0); border-color: rgba(0, 255, 204, 0.3); box-shadow: 0 0 15px rgba(0, 255, 204, 0.1); }
+        .info-title { font-size: 20px; font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+        .info-type { font-size: 9px; color: #00ffcc; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 12px; }
+        .info-text { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+        footer { font-size: 10px; color: rgba(255, 255, 255, 0.25); letter-spacing: 0.15em; text-transform: uppercase; display: flex; justify-content: space-between; }
+        .status { display: flex; align-items: center; gap: 6px; }
+        .status-dot { width: 5px; height: 5px; background: #00ffcc; border-radius: 50%; box-shadow: 0 0 8px #00ffcc; transition: all 0.3s; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="quantum-clock">
+            <div>Системное время</div>
+            <div class="clock-val" id="clock-display">0000 Лет • 000 Дней</div>
+        </div>
+        <div style="display: flex;">
+            <button class="nav-btn music-btn" id="music-trigger" onclick="toggleSpaceAmbient()">Музыка: Выкл</button>
+            <div class="timeline-box">
+                <div class="time-slider-wrapper">
+                    <span>пауза</span>
+                    <!-- ИСПРАВЛЕНО: Максимальный лимит увеличен до 50 -->
+                    <input type="range" id="time-slider" class="time-range" min="0" max="50" step="0.2" value="1">
+                    <span>x50 макс</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="viewport-wrapper" id="viewport-matrix">
+        <div class="space-container">
+            <div class="sun" id="sun-obj" data-name="Солнце" data-type="Центральная звезда" data-desc="Желтый карлик, масса которого удерживает вокруг себя все планеты. Генерирует тепловую энергию."></div>
+            
+            <div class="orbit-container" id="container-mercury"><div class="orbit-line" style="width: 110px; height: 110px;"></div><div class="planet p-mercury" id="p-mercury" data-name="Меркурий" data-type="1-я планета" data-desc="Ближайший к Солнцу мир. Почти не имеет атмосферы. Температура колеблется от -180°C до +430°C."></div></div>
+            <div class="orbit-container" id="container-venus"><div class="orbit-line" style="width: 160px; height: 160px;"></div><div class="planet p-venus" id="p-venus" data-name="Венера" data-type="2-я планета" data-desc="Адский близнец Земли. Парниковый эффект из-за плотной CO2 атмосферы нагревает ее до +460°C."></div></div>
+            
+            <div class="orbit-container" id="container-earth"><div class="orbit-line" style="width: 230px; height: 230px;"></div>
+                <div class="planet p-earth" id="p-earth" data-name="Земля" data-type="Живой мир" data-desc="Наш дом. Единственная известная планета со стабильной биосферой и жидкими океанами воды.">
+                    <div class="moon-orbit"><div class="satellite"></div></div>
+                </div>
+            </div>
+            
+            <div class="orbit-container" id="container-mars"><div class="orbit-line" style="width: 290px; height: 290px;"></div>
+                <div class="planet p-mars" id="p-mars" data-name="Марс" data-type="4-я планета" data-desc="Красная планета из-за окислов железа. Имеет два крошечных захваченных астероидных спутника.">
+                    <div class="moon-orbit mo-1"><div class="satellite"></div></div>
+                    <div class="moon-orbit mo-2"><div class="satellite"></div></div>
+                </div>
+            </div>
+            
+            <div class="orbit-container" id="container-jupiter"><div class="orbit-line" style="width: 420px; height: 420px;"></div>
+                <div class="planet p-jupiter" id="p-jupiter" data-name="Юпитер" data-type="Газовый гигант" data-desc="Крупнейшая планета. Обладает мощнейшим магнитным полем и десятками уникальных спутников.">
+                    <div class="moon-orbit mo-1"><div class="satellite"></div></div>
+                    <div class="moon-orbit mo-2"><div class="satellite"></div></div>
+                </div>
+            </div>
+            
+            <div class="orbit-container" id="container-saturn"><div class="orbit-line" style="width: 560px; height: 560px;"></div>
+                <div class="planet p-saturn" id="p-saturn" data-name="Сатурн" data-type="Газовый гигант" data-desc="Мир с плотностью меньше воды. Знаменит роскошной плоской системой ледяных колец.">
+                    <div class="moon-orbit mo-1"><div class="satellite"></div></div>
+                </div>
+            </div>
+            
+            <div class="orbit-container" id="container-uranus"><div class="orbit-line" style="width: 700px; height: 700px;"></div><div class="planet p-uranus" id="p-uranus" data-name="Уран" data-type="Ледяной гигант" data-desc="Самая холодная планета (-224°C). Её уникальная ось наклона заставляет планету вращаться «лежа на боку»."></div></div>
+            <div class="orbit-container" id="container-neptune"><div class="orbit-line" style="width: 820px; height: 820px;"></div><div class="planet p-neptune" id="p-neptune" data-name="Нептун" data-type="Ледяной гигант" data-desc="Самый отдаленный гигант. Обладает глубоким синим оттенком. Скорость ветров превышает 2100 км/ч."></div></div>
+            <div class="orbit-container" id="container-pluto"><div class="orbit-line" style="width: 900px; height: 900px;"></div><div class="planet p-pluto" id="p-pluto" data-name="Плутон" data-type="Карликовая планета" data-desc="Далекий ледяной мир. Смесь замерзшего азота, метана и угарного газа с каменистым ядром."></div></div>
+        </div>
+    </div>
+
+    <main>
+        <div class="hero">
+            <h1>Система</h1>
+            <p>Интерактивная карта со спутниками. Регулируйте скорость времени до х50.00 с помощью квантового ползунка вверху.</p>
+        </div>
+        <div class="info-panel" id="panel">
+            <div class="info-title" id="info-name">Сканер</div>
+            <div class="info-type" id="info-type">Ожидание сигнала</div>
+            <div class="info-text" id="info-desc">Наведите курсор на космическое тело для дешифровки данных.</div>
+        </div>
+    </main>
+
+    <footer>
+        <div>Ядро: Симуляция времени</div>
+        <div class="status"><div class="status-dot" id="status-dot"></div><span id="status-text">Ход симуляции: x1.00</span></div>
+    </footer>
+
+    <script>
+        const panel = document.getElementById('panel'), pName = document.getElementById('info-name'), pType = document.getElementById('info-type'), pDesc = document.getElementById('info-desc'), statusText = document.getElementById('status-text'), statusDot = document.getElementById('status-dot'), timeSlider = document.getElementById('time-slider');
+
+        const planetaryData = [
+            { id: 'p-mercury', containerId: 'container-mercury', angle: Math.random()*360, radius: 55, speed: 0.045 },
+            { id: 'p-venus', containerId: 'container-venus', angle: Math.random()*360, radius: 85, speed: 0.025 },
+            { id: 'p-earth', containerId: 'container-earth', angle: Math.random()*360, radius: 125, speed: 0.018 },
+            { id: 'p-mars', containerId: 'container-mars', angle: Math.random()*360, radius: 160, speed: 0.012 },
+            { id: 'p-jupiter', containerId: 'container-jupiter', angle: Math.random()*360, radius: 220, speed: 0.007 },
+            { id: 'p-saturn', containerId: 'container-saturn', angle: Math.random()*360, radius: 290, speed: 0.004 },
+            { id: 'p-uranus', containerId: 'container-uranus', angle: Math.random()*360, radius: 360, speed: 0.002 },
+            { id: 'p-neptune', containerId: 'container-neptune', angle: Math.random()*360, radius: 420, speed: 0.001 },
+            { id: 'p-pluto', containerId: 'container-pluto', angle: Math.random()*360, radius: 450, speed: 0.0006 }
+        ];
+
+        let timeMultiplier = 1, totalDays = 0, lastTimestamp = performance.now();
+
+        function updatePhysicsLoop(currentTimestamp) {
+            let deltaTime = currentTimestamp - lastTimestamp;
+            lastTimestamp = currentTimestamp;
+            if (deltaTime > 100) deltaTime = 16.6;
+            const timeDeltaFactor = deltaTime * 0.06;
+
+            planetaryData.forEach(p => {
+                p.angle += p.speed * timeMultiplier * timeDeltaFactor; p.angle %= 360;
+                const container = document.getElementById(p.containerId);
+                if (container) container.style.transform = `rotate(${p.angle}deg)`;
+            });
+
+            totalDays += (0.4 * timeMultiplier * timeDeltaFactor);
+            document.getElementById('clock-display').textContent = `${String(Math.floor(totalDays / 365)).padStart(4, '0')} Лет • ${String(Math.floor(totalDays % 365)).padStart(3, '0')} Дней`;
+            requestAnimationFrame(updatePhysicsLoop);
+        }
+        requestAnimationFrame(updatePhysicsLoop);
+
+        /* АУДИОДВИЖОК СПЕЙС-ПИОНИНО */
+        let audioCtx = null, melodyInterval = null, padNodes = [], isAmbientPlaying = false;
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        
+        function toggleSpaceAmbient() {
+            initAudio(); if (!audioCtx) return;
+            const musicBtn = document.getElementById('music-trigger');
+            if (!isAmbientPlaying) {
+                isAmbientPlaying = true; musicBtn.textContent = "Музыка: Вкл"; musicBtn.classList.add('active'); playClickSound();
+                const lightChords = [130.81, 196.00, 261.63]; 
+                lightChords.forEach((freq) => {
+                    let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.02, audioCtx.currentTime + 2); 
+                    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); padNodes.push({ osc, gain });
+                });
+                melodyInterval = setInterval(() => {
+                    const melodyNotes = [261.63, 329.63, 392.00, 493.88, 587.33, 659.25, 783.99];
+                    let chosenFreq = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
+                    let pingOsc = audioCtx.createOscillator(), pingGain = audioCtx.createGain(), delay = audioCtx.createDelay(), feedback = audioCtx.createGain();
+                    delay.delayTime.value = 0.4; feedback.gain.value = 0.5;
+                    pingOsc.type = 'sine'; pingOsc.frequency.setValueAtTime(chosenFreq, audioCtx.currentTime);
+                    pingGain.gain.setValueAtTime(0, audioCtx.currentTime); pingGain.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 0.15); 
+                    pingGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3);
+                    pingOsc.connect(pingGain); pingGain.connect(audioCtx.destination);
+                    pingGain.connect(delay); delay.connect(feedback); feedback.connect(delay); delay.connect(audioCtx.destination);
+                    pingOsc.start(); pingOsc.stop(audioCtx.currentTime + 3.1);
+                }, 1500);
+            } else {
+                isAmbientPlaying = false; musicBtn.textContent = "Музыка: Выкл"; musicBtn.classList.remove('active'); playClickSound();
+                padNodes.forEach(source => { source.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5); setTimeout(() => { source.osc.stop(); }, 600); });
+                padNodes = []; clearInterval(melodyInterval);
+            }
+        }
+
+        function playHoverSound() { initAudio(); if (!audioCtx) return; let osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(320, audioCtx.currentTime); gain.gain.setValueAtTime(0.02, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.16); }
+        function playClickSound() { initAudio(); if (!audioCtx) return; let osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(400, audioCtx.currentTime); gain.gain.setValueAtTime(0.04, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.16); }
+
+        document.querySelectorAll('.planet, .sun').forEach(object => {
+            object.addEventListener('mouseenter', () => { playHoverSound(); pName.textContent = object.getAttribute('data-name'); pType.textContent = object.getAttribute('data-type'); pDesc.textContent = object.getAttribute('data-desc'); panel.classList.add('visible'); });
+            object.addEventListener('mouseleave', () => { panel.classList.remove('visible'); });
+        });
+
+        /* ОБРАБОТЧИК ПОЛЗУНКА СКОРОСТИ */
+        timeSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            timeMultiplier = val;
+            
+            statusText.textContent = `Ход симуляции: x${val.toFixed(2)}`;
+            
+            if (val === 0) {
+                statusDot.style.background = '#777'; statusDot.style.boxShadow = '0 0 8px #777';
+            } else if (val > 15) {
+                statusDot.style.background = '#ff0055'; statusDot.style.boxShadow = '0 0 12px #ff0055'; // Гиперлапс (Ярко-красный)
+            } else if (val > 1.5) {
+                statusDot.style.background = '#ffa500'; statusDot.style.boxShadow = '0 0 8px #ffa500'; // Ускорение (Оранжевый)
+            } else if (val < 0.6) {
+                statusDot.style.background = '#00bcff'; statusDot.style.boxShadow = '0 0 8px #00bcff'; // Замедление (Голубой)
+            } else {
+                statusDot.style.background = '#00ffcc'; statusDot.style.boxShadow = '0 0 8px #00ffcc'; // Норма (Изумрудный)
+            }
+        });
+
+        window.addEventListener('click', () => { initAudio(); }, { once: true });
+    </script>
+</body>
+</html>
